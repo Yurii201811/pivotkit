@@ -137,4 +137,5 @@ npm run bench:browser                                     # benchmark, 100k to 1
 - `tests/encode-callers.test.js` checks that every call of pivotkit-core's `encode()` in a package names what bounds its data.
 - `tests/audit-signatures.test.js` checks when `scripts/audit-signatures.js` tries the registry signature check again.
 - `tests/until.test.js` checks `until()` from `tests/until.js`.
+- `tests/docs-drift.test.js` checks which commits `scripts/docs-drift.js` lists since an area's last check.
 - `tests/check-pack.test.js`, `tests/docs-demo.test.js` and `tests/check-readme-links.test.js` check the parts of those scripts that decide what they check or copy.

@@ -1,0 +1,46 @@
+{
+    "areas": {
+        "docs": {
+            "checked": "5af32c81800d41a2dd7b1a354d15d635377c2d5f",
+            "watch": [
+                ":(glob)packages/*/src/**",
+                "examples/",
+                "docker/"
+            ],
+            "covers": [
+                "docs/",
+                "README.md",
+                ":(glob)packages/*/README.md"
+            ],
+            "how": "walk through the docs as RELEASING.md says"
+        },
+        "screenshots": {
+            "checked": "36e97e62ff2135a39e21ae5f8a1d6073b1559ee4",
+            "watch": [
+                "packages/pivotkit-react/src/",
+                ":(glob)packages/pivotkit-core/src/chart*.js",
+                "examples/playground/src/",
+                "scripts/docs-screenshots.js",
+                "scripts/docs-playground.js"
+            ],
+            "covers": [
+                "docs/assets/screenshots/"
+            ],
+            "how": "npm run docs:screenshots, then look at each changed light and dark pair"
+        },
+        "clips": {
+            "checked": "d6ed47b980522f17198240f1427bf8148fc92088",
+            "watch": [
+                "packages/pivotkit-react/src/",
+                ":(glob)packages/pivotkit-core/src/chart*.js",
+                "examples/playground/src/",
+                "scripts/docs-clips.js",
+                "scripts/docs-playground.js"
+            ],
+            "covers": [
+                "docs/assets/clips/"
+            ],
+            "how": "npm run docs:clips, then watch each clip"
+        }
+    }
+}
