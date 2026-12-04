@@ -220,6 +220,13 @@ test("busy with the automatic try: the seconds left are shown, the wait is said 
     assert.equal(stateWords({ ...failure, retryAt: undefined, retryIn: undefined }, en, { locale: "en-US" }).said, undefined);
     // the wait with its random share is said, the one the count starts from (#1040)
     assert.equal(stateWords({ ...failure, retryIn: 12 }, en, { locale: "en-US", left: 12 }).said, "Many reports are loading at the moment. The report tries again in 12 seconds.");
+    // while the automatic try runs, the countdown is hidden instead of showing "Trying again in 0 s" (#1153)
+    const trying = stateWords(failure, en, { locale: "en-US", left: 0, retrying: true });
+    assert.equal(trying.text, "");
+    assert.equal(trying.said, undefined);
+    // without a countdown (a longer wait or after it stopped), retrying keeps the message text
+    assert.equal(stateWords({ state: "busy", code: "BUSY", host: "h", retryAfter: 120 }, en, { locale: "en-US", retrying: true }).text, "Many reports are loading at the moment. Try again in 120 seconds. If it keeps happening, tell your IT support.");
+    assert.equal(stateWords({ state: "unreachable", host: "h" }, en, { locale: "en-US", retrying: true }).text, en.unreachable.text);
 });
 
 test("busy counts its seconds in the language's plural forms: one second, not 1 seconds (#1041)", () => {

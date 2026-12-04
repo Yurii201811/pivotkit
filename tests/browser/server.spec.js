@@ -191,6 +191,32 @@ for (const inside of [false, true]) {
     });
 }
 
+test("busy: the retry countdown is hidden while the automatic try or Try again runs (#1153)", async ({ page }) => {
+    await randomOf(page, 0);
+    await page.clock.install();
+    const asked = await answerQueue(page, [busy(5), "hold", busy(5), "hold"]);
+    await page.goto("pages/element-server.html");
+    await expect(state(page).getByTestId("server-countdown")).toHaveText("Many reports are loading at the moment. Trying again in 5 s.");
+    await page.clock.runFor(5000);
+    await expect(state(page).getByTestId("server-retrying")).toHaveText("Loading again…");
+    await expect(state(page).getByTestId("server-countdown")).toHaveCount(0);
+    await expect(state(page).locator(".pk-sr")).toHaveCount(0);
+    await expect(state(page)).not.toContainText("Trying again in");
+    await expect(state(page)).not.toContainText("Try again in");
+    // rows already shown: the banner hides the countdown too when Try again runs during a wait
+    asked.release(json(200, ROWS));
+    await expect(live(page).getByTestId("pivot-table")).toContainText("North");
+    await live(page).evaluate((el) => /** @type {any} */ (el).refresh());
+    const banner = live(page).getByTestId("server-banner");
+    await expect(banner.getByTestId("server-countdown")).toHaveText(/Trying again in 5 s\.$/);
+    await banner.getByTestId("server-retry").click();
+    await expect(banner.getByTestId("server-retrying")).toHaveText("Loading again…");
+    await expect(banner.getByTestId("server-countdown")).toHaveCount(0);
+    await expect(banner.locator(".pk-sr")).toHaveCount(0);
+    asked.release(json(200, ROWS));
+    await expect(banner).toHaveCount(0);
+});
+
 test("rows already shown: a failed refresh() keeps them, and a banner says from when they are", async ({ page }) => {
     let down = false;
     await page.route(ROUTE, (route) => (down ? route.abort("connectionrefused") : route.fulfill(json(200, ROWS))));

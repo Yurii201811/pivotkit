@@ -201,8 +201,8 @@ export function serverLabels(labels) {
  * reader hears where it differs from the one shown (a count that changes every second).
  * @param {import("./server-rows.js").ServerFailure} failure
  * @param {ServerTexts} t
- * @param {{ locale: string, lang?: string, shownAt?: number | null, left?: number | null }} how  lang: the texts' language, for
- *   their plural forms (labels.lang; default "en"); shownAt: when the rows shown were loaded (a banner); left: seconds until the automatic try (failure.retryAt)
+ * @param {{ locale: string, lang?: string, shownAt?: number | null, left?: number | null, retrying?: boolean }} how  lang: the texts' language, for
+ *   their plural forms (labels.lang; default "en"); shownAt: when the rows shown were loaded (a banner); left: seconds until the automatic try (failure.retryAt); retrying: the failed request is read again
  * @returns {{ title: string, text: string, said?: string, action: "reload" | "retry" | null, support: string | null }}
  */
 export function stateWords(failure, t, how) {
@@ -226,28 +226,35 @@ export function stateWords(failure, t, how) {
             // the limit the server named: rows (with its count), values, or none (its memory, the source's own)
             return { title: t.large.title, text: failure.maxRows ? fill(t.large.text, { limit: count(failure.maxRows) }) : failure.maxCells ? t.large.textValues : t.large.textServer, action: null, support };
         case "busy":
-            return busyWords(failure, t, { lang: how.lang ?? "en", locale: how.locale }, how.left, support);
+            return busyWords(failure, t, { lang: how.lang ?? "en", locale: how.locale }, how.left, support, Boolean(how.retrying));
         default:
             return { title: t.unreachable.title, text: time ? fill(t.unreachableData.text, { time }) : t.unreachable.text, action: "retry", support: time ? null : support };
     }
 }
 
 /**
- * The words of "busy": with the automatic try, the seconds left (shown) and the wait (said once);
- * else the server's wait, or none, and after the automatic try (stopped) the texts that ask for Try again.
+ * The words of "busy": with the automatic try, the seconds left (shown) and the wait (said once),
+ * hidden while the retry itself runs; else the server's wait, or none, and after the automatic try
+ * (stopped) the texts that ask for Try again.
  * @param {import("./server-rows.js").ServerFailure} failure
  * @param {ServerTexts} t
  * @param {{ lang: string, locale: string }} lang
  * @param {number | null | undefined} left
  * @param {string | null} support
+ * @param {boolean} retrying
  */
-function busyWords(failure, t, lang, left, support) {
+function busyWords(failure, t, lang, left, support, retrying) {
     const words = { title: t.busy.title, action: /** @type {const} */ ("retry"), support };
     // {action}: the button's name; a count of seconds in the plural form it takes, in {seconds} ("1 second")
     const action = t.unreachable.action;
     const seconds = (forms, n) => fill(plural(forms, n, lang), { seconds: n.toLocaleString(lang.locale), action });
-    if (failure.retryAt !== undefined && typeof left === "number") {
-        return { ...words, text: fill(t.busy.textAuto, { seconds: left.toLocaleString(lang.locale) }), said: seconds(t.busy.saidAuto, Math.max(1, failure.retryIn ?? left)) };
+    if (failure.retryAt !== undefined) {
+        if (retrying) {
+            return { ...words, text: "" };
+        }
+        if (typeof left === "number") {
+            return { ...words, text: fill(t.busy.textAuto, { seconds: left.toLocaleString(lang.locale) }), said: seconds(t.busy.saidAuto, Math.max(1, failure.retryIn ?? left)) };
+        }
     }
     if (failure.retryAfter) {
         return { ...words, text: seconds(failure.stopped ? t.busy.stoppedAfter : t.busy.textAfter, failure.retryAfter) };

@@ -201,8 +201,8 @@ function StateBody({ failure, labels, locale, onRetry, shownAt = null, compact =
     const retry = useContext(RetryContext);
     const { retrying } = retry;
     const { boxRef, statusRef, backRef, titleRef, chosen, onFocus, onBlur } = useRetryFocus(retry);
-    const left = useSecondsLeft(failure.retryAt);
-    const w = stateWords(failure, t, { locale, lang: labels.lang, shownAt, left });
+    const left = useSecondsLeft(retrying ? undefined : failure.retryAt);
+    const w = stateWords(failure, t, { locale, lang: labels.lang, shownAt, left, retrying });
     const look = LOOK[failure.state] ?? LOOK.unreachable;
     const button =
         w.action === "reload" ? (
@@ -246,9 +246,9 @@ function StateBody({ failure, labels, locale, onRetry, shownAt = null, compact =
                         </p>
                         <p className="pk-sr">{w.said}</p>
                     </>
-                ) : (
+                ) : w.text ? (
                     <p className="pk-server-text">{w.text}</p>
-                )}
+                ) : null}
                 {button ? <div className="pk-empty-actions">{button}</div> : null}
                 {w.support ? <p className="pk-server-support">{w.support}</p> : null}
             </div>
